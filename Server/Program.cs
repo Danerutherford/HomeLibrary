@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Endpoints;
-using Server.Models;
+using Server.Data;
+using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,8 @@ builder.Services.AddCors(options => {
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<IBooksService, BooksService>();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 

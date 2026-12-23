@@ -2,31 +2,33 @@ using Microsoft.EntityFrameworkCore;
 using Server.Models;
 using Server.Data;
 using System.Reflection.Metadata.Ecma335;
+using System.Runtime.CompilerServices;
 
 namespace Server.Services;
 
 public interface IBooksService
 {
-    public Task<IEnumerable<Book>> GetAllAsync();
-    public Task<Book?> GetByIdAsync(int id);
-    public Task<Book> CreateAsync(BookDto dto);
-    public Task<Book> UpdateAsync(int id, BookDto dto);
+    public Task<IEnumerable<Book>> GetAllAsync(CancellationToken ct = default);
+    public Task<Book?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    public Task<Book> CreateAsync(BookDto dto, CancellationToken ct = default);
+    public Task<Book> UpdateAsync(Guid id, BookDto dto, CancellationToken ct = default);
+    public Task<bool> DeleteAsync(Guid id, CancellationToken ct = default);
 }
 
-public class BooksSerivce(LibraryDbContext db) : IBooksService
+public class BooksService(LibraryDbContext db) : IBooksService
 {
-    public async Task<IEnumerable<Book>> GetAllAsync()
+    public async Task<IEnumerable<Book>> GetAllAsync(CancellationToken ct = default)
     {
-        return await db.Books.ToListAsync();
+        return await db.Books.ToListAsync(ct);
     }
 
-    public async Task<Book?> GetByIdAsync(int id)
+    public async Task<Book?> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
-        var book = await db.Books.FindAsync(id);
+        var book = await db.Books.FindAsync([id], ct);
         return (Book?)(book is not null ? Results.Ok(book) : Results.NotFound());
     }
 
-    public async Task<Book> CreateAsync(BookDto dto)
+    public async Task<Book> CreateAsync(BookDto dto, CancellationToken ct = default)
     {
     var book = new Book
         {
@@ -40,14 +42,14 @@ public class BooksSerivce(LibraryDbContext db) : IBooksService
         };
 
         db.Books.Add(book);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
 
         return (Book)Results.Created($"api/books/{book.BookId}", book); 
     }
 
-    public async Task<Book> UpdateAsync(int id, BookDto dto)
+    public async Task<Book> UpdateAsync(Guid id, BookDto dto, CancellationToken ct = default)
     {
-        var book = await db.Books.FindAsync(id);
+        var book = await db.Books.FindAsync([id], ct);
             if (book is null)
             {
                 return null;
@@ -61,8 +63,17 @@ public class BooksSerivce(LibraryDbContext db) : IBooksService
             book.Cover = dto.Cover;
             book.IsRead = dto.IsRead;
 
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
 
         return book;
+    }
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken ct)
+    {
+        int rowsDeleted = await db.Books
+            .Where(b => b.BookId == id)
+            .ExecuteDeleteAsync(ct);
+
+            return rowsDeleted > 0; 
     }
 }

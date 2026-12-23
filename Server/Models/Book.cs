@@ -18,6 +18,9 @@ public class Book
     public int? Rating {get; set;}
     public Genre? Genre {get; set;}
     public byte[]? Cover {get; set;}
+    public string Author {get; set;} = "Unknown";
+    public DateTime CreatedAt {get; private set;} = DateTime.UtcNow;
+    public int? PublishedYear {get; set;}
     public bool IsRead {get; set;} = false;
 }
 

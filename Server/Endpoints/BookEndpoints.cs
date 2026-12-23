@@ -18,6 +18,7 @@ public static class BookEndpoints
         group.MapGet("/{id}", GetBookById);
         group.MapPost("/", CreateBook);
         group.MapPut("/{id}", UpdateBook);
+        group.MapDelete("/{id}", DeleteBook);
 
     }
 
@@ -42,6 +43,12 @@ public static class BookEndpoints
     private static async Task<IResult> UpdateBook(int Id, BookDto dto, IBooksService service)
     {
         var updated = service.UpdateAsync(Id, dto);
+        return Results.Ok(updated);
+    }
+
+    private static async Task<IResult> DeleteBook(int Id, CancellationToken ct, IBooksService service)
+    {
+        var updated = service.DeleteAsync(Id, ct);
         return Results.Ok(updated);
     }
 

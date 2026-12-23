@@ -5,14 +5,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Server.Data;
 
 #nullable disable
 
 namespace Server.Migrations
 {
-    [DbContext(typeof(BookDbContext))]
-    [Migration("20261221153245_InitalCreate")]
-    partial class InitalCreate
+    [DbContext(typeof(LibraryDbContext))]
+    [Migration("20261221153245_InitialCreate")]
+    partial class InitialCreate 
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

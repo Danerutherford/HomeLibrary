@@ -1,6 +1,43 @@
-@Server_HostAddress = http://localhost:5204
+@HostAddress = http://localhost:5204
 
-GET {{Server_HostAddress}}/weatherforecast/
+### 1. Get All Books
+GET {{HostAddress}}/api/books
 Accept: application/json
 
 ###
+
+### 2. Get Book By ID
+GET {{HostAddress}}/api/books/1
+Accept: application/json
+
+###
+
+### 3. Create a New Book
+POST {{HostAddress}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Start Ship Troopers",
+  "author": "Robert Heinlen",
+  "publishedYear": 1952
+}
+
+###
+
+### 4. Update an Existing Book
+PUT {{HostAddress}}/api/books/1
+Content-Type: application/json
+
+{
+  "title": "The Hobbit (Revised Edition)",
+  "author": "J.R.R. Tolkien",
+  "publishedYear": 1951
+}
+
+@HostAddress = http://localhost:5000
+@BookId = 3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+### 5. Delete a Book by GUID
+DELETE {{HostAddress}}/api/books/{{BookId}}
+Accept: application/json
+
